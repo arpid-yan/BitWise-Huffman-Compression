@@ -1,0 +1,623 @@
+﻿<Window x:Class="HuffmanWPF_N.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="BitWise"
+        Height="760"
+        Width="1180"
+        MinHeight="700"
+        MinWidth="1000"
+        WindowStartupLocation="CenterScreen"
+        Background="#0F1117">
+
+    <Window.Resources>
+
+        <LinearGradientBrush x:Key="PurplePinkBrush" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#6D5DF6" Offset="0"/>
+            <GradientStop Color="#EC4899" Offset="1"/>
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="MainBackgroundBrush" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#0F1117" Offset="0"/>
+            <GradientStop Color="#111827" Offset="0.58"/>
+            <GradientStop Color="#2A1230" Offset="1"/>
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="LogoBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#6D5DF6" Offset="0"/>
+            <GradientStop Color="#EC4899" Offset="1"/>
+        </LinearGradientBrush>
+
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#111827"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="CaretBrush" Value="White"/>
+            <Setter Property="BorderBrush" Value="#334155"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+        </Style>
+
+        <Style x:Key="CardBorder" TargetType="Border">
+            <Setter Property="Background" Value="#111827"/>
+            <Setter Property="BorderBrush">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#6D5DF6" Offset="0"/>
+                        <GradientStop Color="#EC4899" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="18"/>
+            <Setter Property="Margin" Value="0,0,0,14"/>
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Background" Value="{StaticResource PurplePinkBrush}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="OutlineButton" BasedOn="{StaticResource PrimaryButton}" TargetType="Button">
+            <Setter Property="Background" Value="#111827"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#EC4899"/>
+        </Style>
+
+        <Style x:Key="DarkButton" BasedOn="{StaticResource PrimaryButton}" TargetType="Button">
+            <Setter Property="Background" Value="#1F2937"/>
+            <Setter Property="Foreground" Value="#E5E7EB"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#334155"/>
+        </Style>
+
+        <Style x:Key="SidebarButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#9CA3AF"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="Margin" Value="0,5,0,5"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ActiveSidebarButton" BasedOn="{StaticResource SidebarButton}" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#2D235F"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#6D5DF6"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- SIDEBAR -->
+        <Border Grid.Column="0"
+                Background="#111827"
+                BorderBrush="#263244"
+                BorderThickness="0,0,1,0">
+
+            <Grid Margin="20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Margin="0,10,0,0">
+
+                    <StackPanel Orientation="Horizontal" Margin="8,20,0,42">
+                        <Viewbox Width="44" Height="44">
+                            <Grid Width="64" Height="64">
+                                <Polygon Points="12,8 28,0 28,64 12,56" Fill="{StaticResource LogoBrush}"/>
+                                <Polygon Points="30,0 52,12 42,24 30,18" Fill="{StaticResource LogoBrush}"/>
+                                <Polygon Points="30,24 52,36 42,48 30,42" Fill="{StaticResource LogoBrush}"/>
+                                <Polygon Points="30,46 42,54 30,64" Fill="{StaticResource LogoBrush}"/>
+                                <Polygon Points="20,16 32,22 20,30" Fill="#111827"/>
+                                <Polygon Points="20,34 34,42 20,50" Fill="#111827"/>
+                            </Grid>
+                        </Viewbox>
+
+                        <TextBlock Text="BitWise"
+                                   FontSize="24"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Center">
+                            <TextBlock.Foreground>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#6D5DF6" Offset="0"/>
+                                    <GradientStop Color="#EC4899" Offset="1"/>
+                                </LinearGradientBrush>
+                            </TextBlock.Foreground>
+                        </TextBlock>
+                    </StackPanel>
+
+                    <Button x:Name="CompressionNavButton"
+                            Content="⌘   Compression"
+                            Style="{StaticResource ActiveSidebarButton}"
+                            Click="CompressionNav_Click"/>
+
+                    <Button x:Name="StatisticsNavButton"
+                            Content="▦   Statistics"
+                            Style="{StaticResource SidebarButton}"
+                            Click="StatisticsNav_Click"/>
+
+                    <Button x:Name="ResultsNavButton"
+                            Content="▣   Results"
+                            Style="{StaticResource SidebarButton}"
+                            Click="ResultsNav_Click"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Margin="0,0,0,20">
+                    <Border Height="1">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#6D5DF6" Offset="0"/>
+                                <GradientStop Color="#EC4899" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+
+                    <Button Content="ⓘ  About BitWise"
+                            Style="{StaticResource SidebarButton}"
+                            Click="AboutBitWise_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- MAIN -->
+        <Border Grid.Column="1"
+                Background="{StaticResource MainBackgroundBrush}"
+                Padding="14,10,14,20">
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <Grid HorizontalAlignment="Stretch"
+                      Margin="28,24,28,24">
+
+                    <!-- COMPRESSION PAGE -->
+                    <StackPanel x:Name="CompressionPage">
+
+                        <Grid Margin="0,0,0,20">
+                            <StackPanel>
+                                <TextBlock Text="BitWise"
+                                           FontSize="44"
+                                           FontWeight="Bold"/>
+
+                                <TextBlock Text="Efficient Huffman Tree Compression and Analysis"
+                                           FontSize="16"
+                                           Foreground="#D1D5DB"
+                                           Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Style="{StaticResource CardBorder}"
+                                MaxWidth="980"
+                                HorizontalAlignment="Stretch">
+                            <StackPanel>
+                                <TextBlock Text="⌘  Compression Control Panel"
+                                           FontSize="18"
+                                           FontWeight="SemiBold"
+                                           Margin="0,0,0,20"/>
+
+                                <TextBlock Text="Input Text / File"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           Foreground="#E5E7EB"
+                                           Margin="0,0,0,10"/>
+
+                                <TextBox x:Name="InputTextBox"
+                                         Height="125"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto"/>
+
+                                <Grid Margin="0,20,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Button Grid.Column="0"
+                                            Content="⌘  Compress"
+                                            Width="170"
+                                            Style="{StaticResource PrimaryButton}"
+                                            Click="CompressButton_Click"/>
+
+                                    <Button Grid.Column="1"
+                                            Content="⌘  Decompress"
+                                            Width="170"
+                                            Style="{StaticResource OutlineButton}"
+                                            Click="DecompressButton_Click"/>
+
+                                    <Button Grid.Column="2"
+                                            Content="🗑  Clear"
+                                            Width="130"
+                                            Style="{StaticResource DarkButton}"
+                                            Click="ClearButton_Click"/>
+
+                                    <Button Grid.Column="4"
+                                            Content="📄  Add File"
+                                            Width="130"
+                                            Style="{StaticResource DarkButton}"
+                                            Click="ImportFile_Click"/>
+
+                                    <Button Grid.Column="5"
+                                            Content="📁  Add Folder"
+                                            Width="130"
+                                            Style="{StaticResource DarkButton}"
+                                            Click="AddFolder_Click"/>
+                                </Grid>
+
+                                <TextBlock x:Name="CompressionRateLabel"
+                                           Text="Compression Rate: 0%"
+                                           Foreground="#D1D5DB"
+                                           FontSize="14"
+                                           Margin="0,20,0,8"/>
+
+                                <ProgressBar x:Name="CompressionBar"
+                                             Height="8"
+                                             Maximum="100"
+                                             Value="0"
+                                             Background="#1F2937"
+                                             Foreground="#EC4899"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}"
+                                MaxWidth="980"
+                                HorizontalAlignment="Stretch">
+                            <StackPanel>
+                                <TextBlock Text="⌘  Huffman Tree Summary"
+                                           FontSize="17"
+                                           FontWeight="SemiBold"
+                                           Margin="0,0,0,16"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                                        <TextBlock Text="Compression Savings" Foreground="#9CA3AF" FontSize="13"/>
+                                        <TextBlock x:Name="SummaryRatioLabel" Text="-" Foreground="#A78BFA" FontSize="18" FontWeight="Bold"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                                        <TextBlock Text="Original Size" Foreground="#9CA3AF" FontSize="13"/>
+                                        <TextBlock x:Name="OriginalSizeLabel" Text="-" Foreground="#FBBF24" FontSize="18" FontWeight="Bold"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                                        <TextBlock Text="Compressed Size" Foreground="#9CA3AF" FontSize="13"/>
+                                        <TextBlock x:Name="CompressedSizeLabel" Text="-" Foreground="#EC4899" FontSize="18" FontWeight="Bold"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="3" HorizontalAlignment="Center">
+                                        <TextBlock Text="Tree Depth" Foreground="#9CA3AF" FontSize="13"/>
+                                        <TextBlock x:Name="TreeDepthLabel" Text="-" Foreground="#22C55E" FontSize="18" FontWeight="Bold"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+<!-- STATISTICS PAGE -->
+<StackPanel x:Name="StatisticsPage" Visibility="Collapsed">
+
+    <TextBlock Text="Detailed Compression"
+               FontSize="42"
+               FontWeight="Bold"/>
+
+    <TextBlock Text="Detailed statistics about the compression process"
+               FontSize="16"
+               Foreground="#9CA3AF"
+               Margin="0,4,0,18"/>
+
+    <Grid MaxWidth="980"
+          HorizontalAlignment="Stretch">
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.15*"/>
+            <ColumnDefinition Width="0.85*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- LEFT: STATISTICS SUMMARY -->
+        <Border Grid.Column="0"
+                Style="{StaticResource CardBorder}"
+                Height="430"
+                Margin="0,0,16,0"
+                Padding="18">
+
+            <StackPanel>
+                <TextBlock Text="Statistics Summary"
+                           FontSize="18"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,20"/>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="80"/>
+                        <RowDefinition Height="80"/>
+                        <RowDefinition Height="80"/>
+                        <RowDefinition Height="80"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Grid.Column="0">
+                        <TextBlock Text="Original Size" Foreground="#9CA3AF" FontSize="12"/>
+                        <TextBlock x:Name="StatsOriginalSizeLabel" Text="-" Foreground="#FBBF24" FontSize="18" FontWeight="Bold"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="0" Grid.Column="1">
+                        <TextBlock Text="Compressed Size" Foreground="#9CA3AF" FontSize="12"/>
+                        <TextBlock x:Name="StatsCompressedSizeLabel" Text="-" Foreground="#EC4899" FontSize="18" FontWeight="Bold"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.Column="0">
+                        <TextBlock Text="Space Saved" Foreground="#9CA3AF" FontSize="12"/>
+                        <TextBlock x:Name="SpaceSavedLabel" Text="-" Foreground="#A78BFA" FontSize="18" FontWeight="Bold"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.Column="1">
+                        <TextBlock Text="Entropy" Foreground="#9CA3AF" FontSize="12"/>
+                        <TextBlock x:Name="EntropyLabel" Text="-" Foreground="#FBBF24" FontSize="18" FontWeight="Bold"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Grid.Column="0">
+                        <TextBlock Text="Avg Code Length" Foreground="#9CA3AF" FontSize="12"/>
+                        <TextBlock x:Name="AvgCodeLengthLabel" Text="-" Foreground="#60A5FA" FontSize="18" FontWeight="Bold"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Grid.Column="1">
+                        <TextBlock Text="Efficiency" Foreground="#9CA3AF" FontSize="12"/>
+                        <TextBlock x:Name="EfficiencyLabel" Text="-" Foreground="#22C55E" FontSize="18" FontWeight="Bold"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="3" Grid.Column="0">
+                        <TextBlock Text="Redundancy" Foreground="#9CA3AF" FontSize="12"/>
+                        <TextBlock x:Name="RedundancyLabel" Text="-" Foreground="#EC4899" FontSize="18" FontWeight="Bold"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="3" Grid.Column="1">
+                        <TextBlock Text="Processing Time" Foreground="#9CA3AF" FontSize="12"/>
+                        <TextBlock x:Name="ProcessingTimeLabel" Text="-" Foreground="#60A5FA" FontSize="18" FontWeight="Bold"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- RIGHT SIDE -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="210"/>
+                <RowDefinition Height="210"/>
+            </Grid.RowDefinitions>
+
+            <!-- RIGHT TOP: COMPRESSION SAVINGS -->
+            <Border Grid.Row="0"
+                    Style="{StaticResource CardBorder}"
+                    Margin="0,0,0,10"
+                    Padding="14">
+                <StackPanel>
+                    <TextBlock Text="Compression Savings"
+                               FontSize="17"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,10"/>
+
+                    <Grid Height="145"
+                          Background="#0B0F19">
+                        <Canvas x:Name="SavingsChartCanvas"
+                                Width="220"
+                                Height="145"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- RIGHT BOTTOM: CHARACTER FREQUENCY -->
+            <Border Grid.Row="1"
+                    Style="{StaticResource CardBorder}"
+                    Margin="0"
+                    Padding="14">
+                <StackPanel>
+                    <TextBlock Text="Character Frequency"
+                               FontSize="17"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,10"/>
+
+                    <Canvas x:Name="FrequencyChartCanvas"
+                            Height="145"
+                            Background="#0B0F19"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</StackPanel>
+                    <!-- RESULTS PAGE -->
+                    <StackPanel x:Name="ResultsPage" Visibility="Collapsed">
+
+                        <TextBlock Text="Compression Results"
+               FontSize="42"
+               FontWeight="Bold"/>
+
+                        <TextBlock Text="View compressed data, decompressed text, and generated Huffman codes"
+               FontSize="16"
+               Foreground="#9CA3AF"
+               Margin="0,4,0,18"/>
+
+                        <Grid Margin="0,10,20,0"
+          HorizontalAlignment="Stretch">
+
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="170"/>
+                                <RowDefinition Height="220"/>
+                                <RowDefinition Height="170"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="0.9*"/>
+                                <ColumnDefinition Width="1.1*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- LEFT TOP: COMPRESSED -->
+                            <Border Grid.Row="0" Grid.Column="0"
+                Style="{StaticResource CardBorder}"
+                Margin="0,0,10,10"
+                Padding="14">
+                                <StackPanel>
+                                    <TextBlock Text="Compressed Result"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,9"/>
+
+                                    <TextBox x:Name="CompressedTextBox"
+                         Height="90"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- LEFT MIDDLE: DECOMPRESSED -->
+                            <Border Grid.Row="1" Grid.Column="0"
+                Style="{StaticResource CardBorder}"
+                Margin="0,0,10,10"
+                Padding="14">
+                                <StackPanel>
+                                    <TextBlock Text="Decompressed Result"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,9"/>
+
+                                    <TextBox x:Name="DecompressedTextBox"
+                         Height="95"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"/>
+
+                                    <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            Margin="0,14,0,0">
+                                        <Button Content="Save Text"
+                            Width="90"
+                            Height="30"
+                            FontSize="12"
+                            Style="{StaticResource DarkButton}"
+                            Click="SaveText_Click"/>
+
+                                        <Button Content="Export Report"
+                            Width="105"
+                            Height="30"
+                            FontSize="12"
+                            Style="{StaticResource DarkButton}"
+                            Click="ExportReport_Click"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- LEFT BOTTOM: CODES -->
+                            <Border Grid.Row="2" Grid.Column="0"
+                Style="{StaticResource CardBorder}"
+                Margin="0,0,10,0"
+                Padding="14">
+                                <StackPanel>
+                                    <TextBlock Text="Huffman Codes"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,9"/>
+
+                                    <TextBox x:Name="CodesTextBox"
+                         Height="90"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- RIGHT: TREE FULL HEIGHT -->
+                            <Border Grid.Row="0" Grid.RowSpan="3" Grid.Column="1"
+                Style="{StaticResource CardBorder}"
+                Margin="0"
+                Padding="14">
+                                <StackPanel>
+                                    <TextBlock Text="Huffman Tree Visualization"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,9"/>
+
+                                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto">
+                                        <Canvas x:Name="TreeCanvas"
+                            Width="500"
+                            Height="510"
+                            Background="#0B0F19"/>
+                                    </ScrollViewer>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                    </StackPanel>
+
+                </Grid>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</Window>
