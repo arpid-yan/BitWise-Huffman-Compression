@@ -1,11 +1,14 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace HuffmanWPF_N
 {
-    class HuffmanHelper
+    public static class HuffmanHelper
     {
+
+        // Builds the Huffman tree by repeatedly combining
+        // the two nodes with the smallest frequencies.
         public static HuffmanNode BuildHuffmanTree(Dictionary<char, int> frequencies)
         {
             if (frequencies == null || frequencies.Count == 0)
@@ -46,6 +49,9 @@ namespace HuffmanWPF_N
             return nodes[0];
         }
 
+
+        // Generates binary codes by traversing the tree.
+        // Left path = 0, right path = 1.
         public static void GenerateCodes(HuffmanNode? node, string code, Dictionary<char, string> codes)
         {
             if (node == null)
@@ -61,6 +67,9 @@ namespace HuffmanWPF_N
             GenerateCodes(node.Right, code + "1", codes);
         }
 
+
+        // Compresses text by replacing each character
+        // with its Huffman binary code.
         public static string Compress(string text, Dictionary<char, string> codes)
         {
             var sb = new StringBuilder();
@@ -68,13 +77,16 @@ namespace HuffmanWPF_N
             foreach (char c in text)
             {
                 if (!codes.ContainsKey(c))
-                    throw new Exception("Character missing in Huffman codes.");
+                    throw new InvalidOperationException("Character missing in Huffman codes.");
 
                 sb.Append(codes[c]);
             }
 
             return sb.ToString();
         }
+
+        // Decompresses binary data by walking through the Huffman tree
+        // until a leaf node is reached.
 
         public static string Decompress(string compressed, HuffmanNode root)
         {
