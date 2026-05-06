@@ -1,4 +1,4 @@
-﻿using Microsoft.Win32;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -13,13 +13,7 @@ namespace HuffmanWPF_N
 {
     public partial class MainWindow : Window
     {
-        double minX = double.MaxValue;
-        double maxX = double.MinValue;
-        double minY = double.MaxValue;
-        double maxY = double.MinValue;
-
-
-
+       
         private HuffmanNode? _root;
         private Dictionary<char, string>? _codes;
         private Dictionary<char, int>? _lastFrequency;
@@ -47,25 +41,10 @@ namespace HuffmanWPF_N
             ShowPage("Results");
             RedrawTree();
         }
-        void CalculatePositions(HuffmanNode node, double x, double y, double offset)
+
+        private void TheoryNav_Click(object sender, RoutedEventArgs e)
         {
-            if (node == null) return;
-
-            node.X = x;
-            node.Y = y;
-
-            minX = Math.Min(minX, x);
-            maxX = Math.Max(maxX, x);
-            minY = Math.Min(minY, y);
-            maxY = Math.Max(maxY, y);
-
-            double nextY = y + 60;
-
-            if (node.Left != null)
-                CalculatePositions(node.Left, x - offset, nextY, offset / 1.7);
-
-            if (node.Right != null)
-                CalculatePositions(node.Right, x + offset, nextY, offset / 1.7);
+            ShowPage("Theory");
         }
 
         private void ShowPage(string page)
@@ -73,9 +52,11 @@ namespace HuffmanWPF_N
             CompressionPage.Visibility = page == "Compression" ? Visibility.Visible : Visibility.Collapsed;
             StatisticsPage.Visibility = page == "Statistics" ? Visibility.Visible : Visibility.Collapsed;
             ResultsPage.Visibility = page == "Results" ? Visibility.Visible : Visibility.Collapsed;
+            TheoryPage.Visibility = page == "Theory" ? Visibility.Visible : Visibility.Collapsed;
 
             CompressionNavButton.Style = (Style)FindResource(page == "Compression" ? "ActiveSidebarButton" : "SidebarButton");
             StatisticsNavButton.Style = (Style)FindResource(page == "Statistics" ? "ActiveSidebarButton" : "SidebarButton");
+            ResultsNavButton.Style = (Style)FindResource(page == "Results" ? "ActiveSidebarButton" : "SidebarButton");
             ResultsNavButton.Style = (Style)FindResource(page == "Results" ? "ActiveSidebarButton" : "SidebarButton");
         }
 
@@ -114,7 +95,8 @@ namespace HuffmanWPF_N
             CompressedTextBox.Text = _compressed;
             DecompressedTextBox.Text = "";
 
-            int originalBits = text.Length * 8;
+            int originalBits = text.Length * 8;                          // Simplified assumption: 1 character = 8 bits.
+                                                                         // Real file sizes depend on encoding such as UTF-8 or UTF-16.
             int compressedBits = _compressed.Length;
 
             OriginalSizeLabel.Text = $"{originalBits} bits";
@@ -227,7 +209,7 @@ namespace HuffmanWPF_N
                         return;
                     }
 
-                    string combinedText = "";
+                    var combinedText = "";
 
                     foreach (string file in files)
                     {
@@ -294,6 +276,7 @@ namespace HuffmanWPF_N
                 {
                     using (BinaryWriter writer = new BinaryWriter(File.Open(dialog.FileName, FileMode.Create)))
                     {
+                        writer.Write("BITWISE_HUFF_V1");
                         writer.Write(_codes.Count);
 
                         foreach (var pair in _codes)
@@ -331,6 +314,14 @@ namespace HuffmanWPF_N
                 {
                     using (BinaryReader reader = new BinaryReader(File.Open(dialog.FileName, FileMode.Open)))
                     {
+                        string signature = reader.ReadString();
+
+                        if (signature != "BITWISE_HUFF_V1")
+                        {
+                            MessageBox.Show("Invalid BitWise compressed file.");
+                            return;
+                        }
+
                         int codeCount = reader.ReadInt32();
 
                         _codes = new Dictionary<char, string>();
@@ -627,51 +618,6 @@ namespace HuffmanWPF_N
             SavingsChartCanvas.Children.Add(path);
         }
 
-        private void DrawTreeScaled(HuffmanNode? node, double x, double y, double offset, double verticalSpacing)
-        {
-            if (node == null)
-                return;
-
-            if (node.Left != null)
-            {
-                DrawLine(x, y, x - offset, y + verticalSpacing);
-                DrawTreeScaled(node.Left, x - offset, y + verticalSpacing, offset / 1.6, verticalSpacing);
-            }
-
-            if (node.Right != null)
-            {
-                DrawLine(x, y, x + offset, y + verticalSpacing);
-                DrawTreeScaled(node.Right, x + offset, y + verticalSpacing, offset / 1.6, verticalSpacing);
-            }
-
-            Ellipse circle = new Ellipse
-            {
-                Width = 18,
-                Height = 18,
-                Stroke = node.IsLeaf()
-                    ? new SolidColorBrush(Color.FromRgb(34, 197, 94))
-                    : new SolidColorBrush(Color.FromRgb(236, 72, 153)),
-                StrokeThickness = 2,
-                Fill = new SolidColorBrush(Color.FromRgb(31, 41, 55))
-            };
-
-            Canvas.SetLeft(circle, x - 9);
-            Canvas.SetTop(circle, y - 9);
-            TreeCanvas.Children.Add(circle);
-
-            TextBlock text = new TextBlock
-            {
-                Text = node.IsLeaf() ? FormatCharacterShort(node.Character) : node.Frequency.ToString(),
-                Foreground = Brushes.White,
-                FontSize = 7
-            };
-
-            text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            Canvas.SetLeft(text, x - text.DesiredSize.Width / 2);
-            Canvas.SetTop(text, y - text.DesiredSize.Height / 2);
-            TreeCanvas.Children.Add(text);
-        }
-
         private int ExtractNumber(string text)
         {
             string number = new string(text.Where(char.IsDigit).ToArray());
@@ -778,60 +724,7 @@ namespace HuffmanWPF_N
             drawingCanvas.RenderTransform = new ScaleTransform(scale, scale);
         }
 
-        private void DrawTreeFitted(HuffmanNode node, double scale, double offsetX, double offsetY)
-        {
-            if (node == null)
-                return;
-
-            double x = (node.X - minX) * scale + offsetX;
-            double y = (node.Y - minY) * scale + offsetY;
-
-            if (node.Left != null)
-            {
-                double childX = (node.Left.X - minX) * scale + offsetX;
-                double childY = (node.Left.Y - minY) * scale + offsetY;
-
-                DrawLine(x, y, childX, childY);
-                DrawTreeFitted(node.Left, scale, offsetX, offsetY);
-            }
-
-            if (node.Right != null)
-            {
-                double childX = (node.Right.X - minX) * scale + offsetX;
-                double childY = (node.Right.Y - minY) * scale + offsetY;
-
-                DrawLine(x, y, childX, childY);
-                DrawTreeFitted(node.Right, scale, offsetX, offsetY);
-            }
-
-            Ellipse circle = new Ellipse
-            {
-                Width = 20,
-                Height = 20,
-                Stroke = node.IsLeaf()
-                    ? new SolidColorBrush(Color.FromRgb(34, 197, 94))
-                    : new SolidColorBrush(Color.FromRgb(236, 72, 153)),
-                StrokeThickness = 2,
-                Fill = new SolidColorBrush(Color.FromRgb(31, 41, 55))
-            };
-
-            Canvas.SetLeft(circle, x - 10);
-            Canvas.SetTop(circle, y - 10);
-            TreeCanvas.Children.Add(circle);
-
-            TextBlock text = new TextBlock
-            {
-                Text = node.IsLeaf() ? FormatCharacterShort(node.Character) : node.Frequency.ToString(),
-                Foreground = Brushes.White,
-                FontSize = 8,
-                FontWeight = FontWeights.SemiBold
-            };
-
-            text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            Canvas.SetLeft(text, x - text.DesiredSize.Width / 2);
-            Canvas.SetTop(text, y - text.DesiredSize.Height / 2);
-            TreeCanvas.Children.Add(text);
-        }
+  
 
         private void DrawTreeAuto(HuffmanNode? node, Canvas canvas, double x, double y, double offset, double levelGap)
         {
@@ -891,68 +784,6 @@ namespace HuffmanWPF_N
             };
 
             canvas.Children.Add(line);
-        }
-        private void DrawTree(HuffmanNode? node, double x, double y, double offset)
-        {
-            if (node == null)
-                return;
-
-            if (node.Left != null)
-            {
-
-                DrawLine(x, y, x - offset, y + 55);
-                DrawTree(node.Left, x - offset, y + 55, offset / 1.55);
-            }
-
-            if (node.Right != null)
-            {
-
-                DrawLine(x, y, x + offset, y + 55);
-                DrawTree(node.Right, x + offset, y + 55, offset / 1.55);
-            }
-
-            Ellipse circle = new Ellipse
-            {
-                Width = 24,
-                Height = 24,
-                Stroke = node.IsLeaf()
-                    ? new SolidColorBrush(Color.FromRgb(34, 197, 94))
-                    : new SolidColorBrush(Color.FromRgb(236, 72, 153)),
-                StrokeThickness = 2,
-                Fill = new SolidColorBrush(Color.FromRgb(31, 41, 55))
-            };
-
-            Canvas.SetLeft(circle, x - 12);
-            Canvas.SetTop(circle, y - 12);
-            TreeCanvas.Children.Add(circle);
-
-            TextBlock text = new TextBlock
-            {
-                Text = node.IsLeaf() ? FormatCharacterShort(node.Character) : node.Frequency.ToString(),
-                Foreground = Brushes.White,
-                FontSize = 8,
-                FontWeight = FontWeights.SemiBold
-            };
-
-            text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            Canvas.SetLeft(text, x - text.DesiredSize.Width / 2);
-            Canvas.SetTop(text, y - text.DesiredSize.Height / 2);
-            TreeCanvas.Children.Add(text);
-        }
-
-        private void DrawLine(double x1, double y1, double x2, double y2)
-        {
-            Line line = new Line
-            {
-                X1 = x1,
-                Y1 = y1,
-                X2 = x2,
-                Y2 = y2,
-                Stroke = new SolidColorBrush(Color.FromRgb(75, 85, 99)),
-                StrokeThickness = 1
-            };
-
-            TreeCanvas.Children.Add(line);
         }
 
         private int GetTreeDepth(HuffmanNode? node)
