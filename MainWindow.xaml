@@ -1,4 +1,4 @@
-﻿<Window x:Class="HuffmanWPF_N.MainWindow"
+<Window x:Class="HuffmanWPF_N.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="BitWise"
@@ -7,7 +7,9 @@
         MinHeight="700"
         MinWidth="1000"
         WindowStartupLocation="CenterScreen"
-        Background="#0F1117">
+        Background="#0F1117"
+        ResizeMode="CanResize">
+    
 
     <Window.Resources>
 
@@ -195,6 +197,11 @@
                             Content="▣   Results"
                             Style="{StaticResource SidebarButton}"
                             Click="ResultsNav_Click"/>
+
+                    <Button x:Name="TheoryNavButton"
+                            Content="📘   Theory"
+                            Style="{StaticResource SidebarButton}"
+                            Click="TheoryNav_Click"/>
                 </StackPanel>
 
                 <StackPanel Grid.Row="2" Margin="0,0,0,20">
@@ -613,6 +620,169 @@
                                 </StackPanel>
                             </Border>
                         </Grid>
+
+                    </StackPanel>
+                   
+                    <!-- THEORY PAGE -->
+                    <StackPanel x:Name="TheoryPage" Visibility="Collapsed">
+
+                        <TextBlock Text="Huffman Coding Theory"
+               FontSize="42"
+               FontWeight="Bold"/>
+
+                        <TextBlock Text="Learn how Huffman compression works and why it is lossless"
+               FontSize="16"
+               Foreground="#9CA3AF"
+               Margin="0,4,0,18"/>
+
+                        <Border Style="{StaticResource CardBorder}" MaxWidth="980">
+                            <StackPanel>
+                                <TextBlock Text="What is Huffman Coding?"
+                       FontSize="20"
+                       FontWeight="SemiBold"
+                       Margin="0,0,0,10"/>
+
+                                <TextBlock TextWrapping="Wrap"
+                       FontSize="14"
+                       Foreground="#D1D5DB"
+                       Text="Huffman coding is a lossless compression algorithm. It gives shorter binary codes to characters that appear more often, and longer codes to characters that appear less often. Because no information is removed, the compressed data can be decompressed back to the original text."/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" MaxWidth="980">
+                            <StackPanel>
+                                <TextBlock Text="Algorithm Steps"
+                       FontSize="20"
+                       FontWeight="SemiBold"
+                       Margin="0,0,0,14"/>
+
+                                <TextBlock FontSize="14"
+                       Foreground="#D1D5DB"
+                       TextWrapping="Wrap"
+                       Text="1. Count the frequency of each character&#x0a;2. Create a leaf node for each character&#x0a;3. Combine the two nodes with the smallest frequencies&#x0a;4. Repeat until one root node remains&#x0a;5. Generate codes by assigning left = 0 and right = 1&#x0a;6. Replace each character with its Huffman code&#x0a;7. Decode by walking through the same tree"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" MaxWidth="980">
+                            <StackPanel>
+                                <TextBlock Text="Simple Example"
+                       FontSize="20"
+                       FontWeight="SemiBold"
+                       Margin="0,0,0,14"/>
+
+                                <TextBlock FontFamily="Consolas"
+                                           FontSize="14"
+                                           Foreground="#D1D5DB"
+                                           TextWrapping="Wrap"
+                                           Text="Text: BANANA&#x0a;&#x0a;Frequencies:&#x0a;A = 3&#x0a;N = 2&#x0a;B = 1&#x0a;&#x0a;Generated Huffman Codes:&#x0a;A = 0&#x0a;B = 10&#x0a;N = 11&#x0a;&#x0a;BANANA → 1001100110"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" MaxWidth="980">
+                            <StackPanel>
+                                <TextBlock Text="Important Concepts"
+                       FontSize="20"
+                       FontWeight="SemiBold"
+                       Margin="0,0,0,14"/>
+
+                                <TextBlock FontSize="14"
+                       Foreground="#D1D5DB"
+                       TextWrapping="Wrap"
+                       Text="Lossless Compression: The original text can be fully restored.&#x0a;&#x0a;Prefix-Free Codes: No Huffman code is the beginning of another code. This allows decoding without separators.&#x0a;&#x0a;Entropy: Entropy shows the theoretical minimum average number of bits needed to represent the data.&#x0a;&#x0a;Efficiency: Efficiency compares the entropy with the average Huffman code length. A value closer to 100% means better compression."/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" MaxWidth="980">
+                            <StackPanel>
+
+                                <TextBlock Text="Mathematical Formulas"
+                   FontSize="20"
+                   FontWeight="SemiBold"
+                   Margin="0,0,0,16"/>
+
+                                <TextBlock Text="Entropy"
+                   FontSize="16"
+                   FontWeight="Bold"
+                   Foreground="#A78BFA"/>
+
+                                <TextBlock FontFamily="Consolas"
+                   FontSize="15"
+                   Margin="0,6,0,12"
+                   Text="H(X) = - Σ p(x) log₂ p(x)"/>
+                                <TextBlock FontFamily="Consolas"
+           FontSize="13"
+           Foreground="#9CA3AF"
+           Margin="0,0,0,18"
+           Text="H(X) - entropy&#x0a;p(x) - probability of character x&#x0a;"/>
+
+                                <TextBlock TextWrapping="Wrap"
+                   Foreground="#D1D5DB"
+                   Margin="0,0,0,18"
+                   Text="Entropy represents the theoretical minimum average number of bits required to encode the data."/>
+
+                                <TextBlock Text="Average Code Length"
+                   FontSize="16"
+                   FontWeight="Bold"
+                   Foreground="#60A5FA"/>
+
+                                <TextBlock FontFamily="Consolas"
+                   FontSize="15"
+                   Margin="0,6,0,12"
+                   Text="L = Σ p(x) × l(x)"/>
+
+                                <TextBlock FontFamily="Consolas"
+           FontSize="13"
+           Foreground="#9CA3AF"
+           Margin="0,0,0,18"
+           Text="L    - average code length&#x0a;p(x) - probability of character x&#x0a;l(x) - Huffman code length for x"/>
+
+                                <TextBlock TextWrapping="Wrap"
+                   Foreground="#D1D5DB"
+                   Margin="0,0,0,18"
+                   Text="Average code length measures the average number of bits used per encoded character."/>
+
+                                <TextBlock Text="Efficiency"
+                   FontSize="16"
+                   FontWeight="Bold"
+                   Foreground="#22C55E"/>
+
+                                <TextBlock FontFamily="Consolas"
+                   FontSize="15"
+                   Margin="0,6,0,12"
+                   Text="Efficiency = H(X) / L"/>
+
+                                <TextBlock FontFamily="Consolas"
+           FontSize="13"
+           Foreground="#9CA3AF"
+           Margin="0,0,0,18"
+           Text="H(X) - entropy&#x0a;L    - average code length"/>
+
+                                <TextBlock TextWrapping="Wrap"
+                   Foreground="#D1D5DB"
+                   Margin="0,0,0,18"
+                   Text="Efficiency compares entropy with average code length. Values closer to 1 indicate better compression."/>
+
+                                <TextBlock Text="Compression Ratio"
+                   FontSize="16"
+                   FontWeight="Bold"
+                   Foreground="#EC4899"/>
+
+                                <TextBlock FontFamily="Consolas"
+                   FontSize="15"
+                   Margin="0,6,0,12"
+                   Text="Compression Ratio = Original Size / Compressed Size"/>
+
+                                <TextBlock TextWrapping="Wrap"
+           Foreground="#9CA3AF"
+           FontSize="13"
+           Text="Higher compression ratio means better size reduction."/>
+
+                                <TextBlock TextWrapping="Wrap"
+                   Foreground="#D1D5DB"
+                   Text="Compression ratio shows how much the data size was reduced after compression."/>
+
+                            </StackPanel>
+                        </Border>
 
                     </StackPanel>
 
